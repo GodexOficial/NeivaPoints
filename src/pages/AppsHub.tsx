@@ -10,9 +10,10 @@ import type { ExternalApp } from '../types';
 const ExcelApp = React.lazy(() => import('../components/apps/excel/ExcelApp').then(module => ({ default: module.ExcelApp })));
 const GridCraftApp = React.lazy(() => import('../components/apps/gridcraft/GridCraftApp').then(module => ({ default: module.GridCraftApp })));
 const DeckCraftApp = React.lazy(() => import('../components/apps/deckcraft/DeckCraftApp').then(module => ({ default: module.DeckCraftApp })));
+const PhotoCraftApp = React.lazy(() => import('../components/apps/photocraft/PhotoCraftApp').then(module => ({ default: module.PhotoCraftApp })));
 const WordCraftHome = React.lazy(() => import('../components/apps/wordcraft/WordCraftHome').then(module => ({ default: module.WordCraftHome })));
 
-const STANDARD_APPS_COUNT = 3;
+const STANDARD_APPS_COUNT = 4;
 const MAX_COVER_SIZE = 1_500_000;
 const APP_COLORS = ['from-blue-500 to-indigo-600', 'from-violet-500 to-purple-600', 'from-emerald-500 to-teal-600', 'from-orange-500 to-rose-500', 'from-cyan-500 to-blue-600', 'from-fuchsia-500 to-pink-600'];
 type AppForm = { name: string; url: string; coverUrl: string };
@@ -25,7 +26,7 @@ const validHttpsUrl = (value: string) => {
 };
 
 type StandardApp = {
-  id: 'word' | 'excel' | 'powerpoint';
+  id: 'word' | 'excel' | 'powerpoint' | 'photocraft';
   name: string;
   description: string;
   displayPosition: number;
@@ -37,6 +38,7 @@ const STANDARD_APPS: StandardApp[] = [
   { id: 'word', name: 'Word', description: 'Editor de documentos', displayPosition: 0, source: 'standard', available: true },
   { id: 'excel', name: 'Excel', description: 'Planilhas e fórmulas', displayPosition: 1, source: 'standard', available: true },
   { id: 'powerpoint', name: 'PowerPoint', description: 'Apresentações e slides', displayPosition: 2, source: 'standard', available: true },
+  { id: 'photocraft', name: 'PhotoCraft', description: 'Editor de imagens e projetos PSD', displayPosition: 3, source: 'standard', available: true },
 ];
 
 interface AppsHubProps {
@@ -62,17 +64,18 @@ export const AppsHub: React.FC<AppsHubProps> = ({ onWordEditorChange }) => {
   const [wordOpen, setWordOpen] = useState(false);
   const [excelOpen, setExcelOpen] = useState(false);
   const [deckOpen, setDeckOpen] = useState(false);
+  const [photoOpen, setPhotoOpen] = useState(false);
   const [legacyExcelOpen, setLegacyExcelOpen] = useState(false);
   const legacyOwner = currentUser?.studentId||currentUser?.username||currentUser?.name||'local';
   const hasLegacySheets = React.useMemo(() => { if(legacyExcelOpen)return true; try { const list=JSON.parse(localStorage.getItem('neiva_excel_v1:'+encodeURIComponent(legacyOwner))||'[]'); return Array.isArray(list)&&list.length>0; } catch { return false; } }, [legacyOwner,legacyExcelOpen]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const appGridRef = useAnimatedList<HTMLDivElement>(apps.map(app => app.id + ':' + app.position).join('|') + ':' + gridSettings.columns + ':' + isLoading);
-  const gridSize = gridSettings.columns * gridSettings.rows;
+  const gridSize = Math.max(gridSettings.columns * gridSettings.rows, STANDARD_APPS_COUNT + apps.length);
   const customCapacity = gridSize - STANDARD_APPS_COUNT;
 
   const loadApps = async () => {
     setIsLoading(true);
-    setApps(sortedApps(await AppsService.getAll()).slice(0, customCapacity));
+    setApps(sortedApps(await AppsService.getAll()));
     setIsLoading(false);
   };
 
@@ -95,7 +98,7 @@ export const AppsHub: React.FC<AppsHubProps> = ({ onWordEditorChange }) => {
       setApps(await AppsService.reorder(ordered));
       setOrderMessage('Ordem dos aplicativos salva.');
     } catch {
-      setApps(sortedApps(await AppsService.getAll()).slice(0, customCapacity));
+      setApps(sortedApps(await AppsService.getAll()));
       setOrderMessage('Não foi possível salvar a ordem dos aplicativos. Tente novamente.');
     } finally {
       orderSavingRef.current = false; setIsOrderSaving(false);
@@ -168,6 +171,7 @@ export const AppsHub: React.FC<AppsHubProps> = ({ onWordEditorChange }) => {
   const slots = Array.from({ length: gridSize }, (_, index) => ({ index, app: displayedApps.find((app) => app.displayPosition === index) }));
 
   const openStandardApp = (app: StandardApp) => {
+    if (app.id === 'photocraft') { setPhotoOpen(true); onWordEditorChange(true); return; }
     if (app.id === 'powerpoint') { setDeckOpen(true); onWordEditorChange(true); return; }
     if (app.id === 'excel') { setExcelOpen(true); onWordEditorChange(true); return; }
     if (app.id !== 'word') return;
@@ -176,6 +180,7 @@ export const AppsHub: React.FC<AppsHubProps> = ({ onWordEditorChange }) => {
   };
 
   if (wordOpen) return <React.Suspense fallback={<p>Carregando documentos…</p>}><WordCraftHome onBack={() => { setWordOpen(false); onWordEditorChange(false); }} /></React.Suspense>;
+  if (photoOpen) return <React.Suspense fallback={<p>Carregando editor de imagens…</p>}><PhotoCraftApp onBack={() => { setPhotoOpen(false); onWordEditorChange(false); }} /></React.Suspense>;
   if (deckOpen) return <React.Suspense fallback={<p>Carregando apresentações…</p>}><DeckCraftApp key={legacyOwner} owner={legacyOwner} onBack={() => { setDeckOpen(false); onWordEditorChange(false); }} /></React.Suspense>;
   if (excelOpen) return <React.Suspense fallback={<p>Carregando planilhas…</p>}>{legacyExcelOpen?<ExcelApp onBack={() => setLegacyExcelOpen(false)} />:<GridCraftApp key={legacyOwner} owner={legacyOwner} onBack={() => { setExcelOpen(false); onWordEditorChange(false); }} onLegacy={hasLegacySheets?()=>setLegacyExcelOpen(true):undefined} />}</React.Suspense>;
 
@@ -195,7 +200,7 @@ export const AppsHub: React.FC<AppsHubProps> = ({ onWordEditorChange }) => {
       </section>
 
       <AnimatedDisclosure open={isTeacher && isManaging}><section className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950 dark:border-amber-900/70 dark:bg-amber-950/35 dark:text-amber-100 sm:flex sm:items-center sm:justify-between">
-        <div className="text-sm"><strong>Modo de edição:</strong> arraste um atalho para reorganizar ou clique nele e depois no destino. Word, Excel e PowerPoint permanecem fixos.</div>
+        <div className="text-sm"><strong>Modo de edição:</strong> arraste um atalho para reorganizar ou clique nele e depois no destino. Word, Excel, PowerPoint e PhotoCraft permanecem fixos.</div>
         <button type="button" onClick={openCreate} disabled={apps.length >= customCapacity} className="mt-3 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-extrabold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:mt-0 cursor-pointer"><Plus size={16} />Adicionar aplicativo</button>
       </section></AnimatedDisclosure>
 
@@ -253,7 +258,7 @@ export const AppsHub: React.FC<AppsHubProps> = ({ onWordEditorChange }) => {
 
 interface AppTileProps { app: HubApp; colorIndex: number; editable: boolean; reorderable: boolean; selected: boolean; onOpenStandard: () => void; onEdit: () => void; onDelete: () => void; onManageClick: () => void; onDragStart: (event: React.DragEvent<HTMLElement>) => void; onDragEnd: () => void; }
 const AppTile: React.FC<AppTileProps> = ({ app, colorIndex, editable, reorderable, selected, onOpenStandard, onEdit, onDelete, onManageClick, onDragStart, onDragEnd }) => {
-  const defaultIcon = app.source === 'standard' ? (app.id === 'word' ? <FileText size={36} strokeWidth={2.3} className="text-white" /> : app.id === 'excel' ? <TableIcon size={36} strokeWidth={2.3} className="text-white" /> : <Presentation size={36} strokeWidth={2.3} className="text-white" />) : <LinkIcon size={36} strokeWidth={2.3} className="text-white" />;
+  const defaultIcon = app.source === 'standard' ? (app.id === 'word' ? <FileText size={36} strokeWidth={2.3} className="text-white" /> : app.id === 'photocraft' ? <ImagePlus size={36} strokeWidth={2.3} className="text-white" /> : app.id === 'excel' ? <TableIcon size={36} strokeWidth={2.3} className="text-white" /> : <Presentation size={36} strokeWidth={2.3} className="text-white" />) : <LinkIcon size={36} strokeWidth={2.3} className="text-white" />;
   const icon = <div className={`flex h-full w-full items-center justify-center overflow-hidden rounded-[1.1rem] bg-gradient-to-br shadow-md ring-1 ring-black/5 ${APP_COLORS[colorIndex % APP_COLORS.length]}`}>{'coverUrl' in app && app.coverUrl ? <img src={app.coverUrl} alt="" draggable={false} className="h-full w-full object-cover" /> : defaultIcon}</div>;
   if (app.source === 'standard') return <button type="button" onClick={onOpenStandard} disabled={!app.available} className={`group flex h-full w-full flex-col items-center justify-center gap-2 rounded-2xl p-1.5 text-center outline-none ${app.available ? 'cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-500' : 'cursor-not-allowed opacity-60'}`} title={app.available ? `Abrir ${app.name}` : `${app.name}: em breve`}><div className="app-tile-icon relative h-[min(62%,7.5rem)] w-[min(62%,7.5rem)] transition-transform duration-300 group-hover:scale-105">{icon}</div><span className="w-full truncate px-1 text-xs font-bold text-slate-700 dark:text-slate-200">{app.name}</span><span className={`-mt-1 text-[10px] font-bold ${app.available ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`}>{app.available ? 'Padrão' : 'Em breve'}</span></button>;
   if (!editable) return <a href={app.url} target="_blank" rel="noopener noreferrer" draggable={reorderable} onDragStart={onDragStart} onDragEnd={onDragEnd} className={`group flex h-full w-full flex-col items-center justify-center gap-2 rounded-2xl p-1.5 text-center outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${reorderable ? 'cursor-grab active:cursor-grabbing' : ''}`} title={reorderable ? `Abrir ${app.name} ou arrastar para reorganizar` : `Abrir ${app.name} em uma nova aba`}><div className="app-tile-icon relative h-[min(62%,7.5rem)] w-[min(62%,7.5rem)] transition-transform duration-300 group-hover:scale-105 group-focus-visible:scale-105">{icon}<ExternalLink size={12} className="absolute -right-1 -top-1 rounded-full bg-white p-0.5 text-slate-700 opacity-0 shadow-sm transition-opacity group-hover:opacity-100 dark:bg-slate-800 dark:text-slate-200" /></div><span className="w-full truncate px-1 text-xs font-bold text-slate-700 dark:text-slate-200">{app.name}</span></a>;

@@ -1,0 +1,12 @@
+{
+  "name": "brotli-dec-wasm",
+  "version": "2.3.0",
+  "source": "https://github.com/ustclug-dev/brotli-dec-wasm",
+  "archiveSha512": "CNck+1A1ofvHk1oyqsKCuoIHLgD2FYy9KTVGHQlV1AKr/v/7N/Owh62nBKEcJxS3YOk+iwWhCi2rcaLhz9VN5g==",
+  "files": {
+    "brotli_dec_wasm.js": "5c51006e7bf046974a46f5da4f1dd4c81b2cace9ee93228a2207272bd7cee5f3",
+    "brotli_dec_wasm_bg.wasm": "7cb4663fd0b11185b88177d0b3b3048136572faf49e81c4c78dccafe37bb68d7",
+    "LICENSE-Apache": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "LICENSE-MIT": "cedae18dc6e1cc4147d927a03a750a4924b7319932ed826e5dacf24f99b06a4c"
+  }
+}

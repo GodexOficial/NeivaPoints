@@ -40,7 +40,7 @@ const toApp = (row: any): ExternalApp => ({
 /**
  * Mantém os atalhos disponíveis também sem Supabase. Quando configurado, o
  * Supabase é a fonte compartilhada entre o painel do professor e os alunos.
- * Os três primeiros espaços da grade são reservados para apps padrão.
+ * Os primeiros espaços da grade são reservados para os apps padrão.
  */
 export class AppsService {
   static getGridSettings(): AppsGridSettings {

@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["react", "typescript", "oxc"],
-  "ignorePatterns": ["public/wordcraft/0.18.1/**", "public/gridcraft/0.19.1/**", "public/deckcraft/0.18.1/**"],
+  "ignorePatterns": ["public/wordcraft/0.18.1/**", "public/gridcraft/0.19.1/**", "public/deckcraft/0.18.1/**", "public/photocraft/brotli/**", "public/photocraft/0.23.1/app/**", "public/photocraft/0.23.1/snippets/**"],
   "rules": {
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }]

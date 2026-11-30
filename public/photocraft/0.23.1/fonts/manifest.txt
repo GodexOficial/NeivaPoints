@@ -1,0 +1,1 @@
+# No additional fonts bundled; PhotoCraft uses its native embedded fonts.

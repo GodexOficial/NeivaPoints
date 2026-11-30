@@ -12,7 +12,9 @@ Com `npm run dev -- --host 127.0.0.1 --port 4186 --strictPort` ativo e Playwrigh
 
 Os testes usam navegador e IndexedDB isolados. Verificam abertura sem pasta, salvamento automático, recuperação após recarregar, copiar/colar tabelas, desfazer, download, documento maior que localStorage, limites de versões/itens/bytes, remoção física de versões, conflitos e rollback de falha de quota. Artefatos ficam em output/playwright e não são versionados.
 
-`npm run build` também confere o tamanho total da publicação contra o teto de 50 MB. `npm run lint` confere o código próprio; o motor de terceiros é preservado.
+`npm run build` também confere o tamanho total da publicação: acima de 50 MB emite um aviso, acima de 100 MB bloqueia a compilação (limite autorizado em 30/11/2026). `npm run lint` confere o código próprio; o motor de terceiros é preservado.
+
+PhotoCraft: `node tests/photocraft-regression.cjs`, com Vite na porta 4187 (`PHOTO_TEST_URL` e `PLAYWRIGHT_MODULE` opcionais). Usa imagem sintética e Edge isolado para conferir atalhos existentes, carregamento sob demanda, interface PT-BR em navegador inglês, importação real por arrastar/soltar, pintura, desfazer/refazer, download de PSD válido, proteção ao sair, mensagens de outras janelas, falha de download e descompactação local sem Brotli nativo. Não altera arquivos pessoais nem o Supabase.
 
 Fontes por link: `node tests/wordcraft-fonts.cjs`. O teste usa fontes abertas do catálogo oficial; requer acesso à internet. Confere importação nativa, preservação do documento, ausência de persistência/Downloads, reuso por sessão, licença, links inválidos, falha de rede, hash e nova tentativa. Os arquivos de fonte não são adicionados ao projeto. O catálogo editável fica em public/wordcraft/fontes.json.
 

@@ -1,0 +1,14 @@
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import {AppsHub} from '../src/pages/AppsHub';
+import {AuthProvider} from '../src/context/AuthContext';
+import {ThemeProvider} from '../src/context/ThemeContext';
+import {LanguageProvider} from '../src/context/LanguageContext';
+import {AuthService} from '../src/services/authService';
+import {AppsService} from '../src/services/appsService';
+import '../src/index.css';
+AuthService.getSession=()=>({role:'teacher',name:'Photo QA',username:'photo-qa'});
+AuthService.getTeachers=async()=>[];
+AuthService.loadSecurityKeys=async()=>{};
+AppsService.getAll=async()=>Array.from({length:new URLSearchParams(location.search).has('full')?33:0},(_,position)=>({id:'qa-'+position,name:'Atalho '+position,url:'https://example.com',position,createdAt:'2026-01-01',updatedAt:'2026-01-01'}));
+createRoot(document.getElementById('root')!).render(<ThemeProvider><LanguageProvider><AuthProvider><div className="glass-theme app-shell app-content"><AppsHub onWordEditorChange={open=>{(window as any).photoEditorOpen=open;}}/></div></AuthProvider></LanguageProvider></ThemeProvider>);
