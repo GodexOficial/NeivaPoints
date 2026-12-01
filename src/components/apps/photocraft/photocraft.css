@@ -1,2 +1,17 @@
 @import '../wordcraft/wordcraft.css';
-.photocraft-shell .craft-hostbar{background:#eeebfb;border-color:#c5bae8}.photocraft-shell button{color:#50398b;border-color:#c5bae8}.photocraft-shell button:hover{background:#ede7fa}.photo-save-note{padding:7px 12px;background:#f3effb;color:#564575;font-size:12px;border-bottom:1px solid #dcd2ee}.photo-renderer{display:flex;align-items:center;gap:7px;font-size:12px}.photo-renderer select{font:inherit;padding:5px;border:1px solid #c5bae8;border-radius:6px;background:white;color:#50398b;min-width:0;max-width:200px}.photo-exit-dialog{margin:auto;width:min(500px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #c5bae8;border-radius:14px;padding:24px;background:#fff;color:#302249}.photo-exit-dialog::backdrop{background:#151024aa}.photo-exit-dialog h2{font-size:20px;font-weight:700;margin-bottom:12px}.photo-exit-dialog p{margin-bottom:20px}.photo-exit-dialog>div{display:flex;gap:10px;flex-wrap:wrap}.photo-exit-dialog button{flex:1;min-height:44px}.photocraft-shell iframe{background:#262626}@media(max-width:600px){.photo-renderer{width:100%;justify-content:space-between}.photo-renderer select{flex:1}.photo-save-note{font-size:11px}}
+.photocraft-shell{background:#262626}
+.photo-controls{flex-shrink:0;display:flex;align-items:center;gap:12px;min-height:36px;padding:3px 10px;background:#262626;border-top:1px solid #3c3c3c;color:#c9c9c9;font-size:12px}
+.photocraft-shell .photo-back{background:transparent;border:1px solid transparent;color:#ddd;padding:3px 7px;min-height:28px;font-size:12px}
+.photocraft-shell .photo-back:hover{background:#383838;border-color:#666}
+.photo-status{margin-left:auto;color:#aaa;font-size:11px}
+.photo-options{position:relative}
+.photo-options summary{display:flex;align-items:center;gap:6px;cursor:pointer;list-style:none;padding:4px 7px;min-height:28px;border-radius:5px}
+.photo-options summary::-webkit-details-marker{display:none}
+.photo-options summary:hover,.photo-options[open] summary{background:#383838;color:#fff}
+.photo-options summary:focus-visible{outline:2px solid #aaa1ff;outline-offset:1px}
+.photo-options-panel{position:absolute;right:0;bottom:calc(100% + 8px);z-index:3;width:min(290px,calc(100vw - 20px));max-height:calc(100dvh - 60px);overflow:auto;padding:15px;background:#303030;color:#eee;border:1px solid #626262;border-radius:8px;box-shadow:0 8px 24px #0006}
+.photo-renderer{display:flex;flex-direction:column;gap:8px;font-size:12px}
+.photo-renderer select{font:inherit;padding:7px;border:1px solid #777;border-radius:5px;background:#262626;color:#fff;width:100%;min-width:0;color-scheme:dark}
+.photo-options-panel p{font-size:12px;color:#ccc;margin:12px 0 0}
+.photo-exit-dialog{margin:auto;width:min(500px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #c5bae8;border-radius:14px;padding:24px;background:#fff;color:#302249}.photo-exit-dialog::backdrop{background:#151024aa}.photo-exit-dialog h2{font-size:20px;font-weight:700;margin-bottom:12px}.photo-exit-dialog p{margin-bottom:20px}.photo-exit-dialog>div{display:flex;gap:10px;flex-wrap:wrap}.photo-exit-dialog button{flex:1;min-height:44px}.photocraft-shell iframe{background:#262626}
+@media(max-width:600px){.photo-options summary span{display:none}}
